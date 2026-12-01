@@ -1,5 +1,6 @@
 """Copy published release attachments and update the public download index."""
 
+import base64
 import hashlib
 import json
 import os
@@ -8,6 +9,7 @@ import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import time
 
 ORG = "techsystemsinc"
 DEST = f"{ORG}/releases-public"
@@ -17,16 +19,16 @@ PRODUCTS = {
     "restream": "Restream",
     "replay": "Replay",
 }
-ROOT = Path(__file__).resolve().parents[1]
 
 
-def gh(*args, source=False, output=None):
+def gh(*args, source=False, output=None, payload=None):
     env = os.environ.copy()
-    reader = env.pop("RELEASE_SOURCE_TOKEN", None)
-    if source and reader:
-        env["GH_TOKEN"] = reader
+    writer = env.pop("PUBLIC_RELEASES_TOKEN", None)
+    if not source and writer:
+        env["GH_TOKEN"] = writer
     result = subprocess.run(
-        ["gh", *args], cwd=ROOT, env=env, check=True,
+        ["gh", *args], env=env, check=True,
+        input=json.dumps(payload).encode() if payload is not None else None,
         stdout=subprocess.PIPE if output is None else output,
     )
     return result.stdout
@@ -69,8 +71,7 @@ def latest(slug):
     return release, files
 
 
-def mirror(slug, public):
-    release, files = latest(slug)
+def mirror(slug, release, files, public):
     version = release["tag_name"]
     tag = f"{slug}-{version}"
     expected = signature(files)
@@ -127,37 +128,81 @@ def mirror(slug, public):
     }
 
 
-def update_index(index):
-    path = ROOT / "README.md"
-    before, table = path.read_text(encoding="utf-8").split("<!-- releases -->", 1)
+def read_file(name, commit):
+    document = api(f"repos/{DEST}/contents/{name}?ref={commit}")
+    return base64.b64decode(document["content"]).decode("utf-8")
+
+
+def render_table(readme, index):
+    before, table = readme.split("<!-- releases -->", 1)
     _, after = table.split("<!-- /releases -->", 1)
     rows = ["| Product | Latest release |", "| --- | --- |"]
     for slug, product in PRODUCTS.items():
         if slug in index:
             release = index[slug]
             rows.append(f"| {product} | [{release['version']}]({release['release']}) |")
-    path.write_text(before + "<!-- releases -->\n" + "\n".join(rows) + "\n<!-- /releases -->" + after,
-                    encoding="utf-8", newline="\n")
-    (ROOT / "downloads.json").write_text(json.dumps(index, indent=2, sort_keys=True) + "\n",
-                                         encoding="utf-8", newline="\n")
+    return before + "<!-- releases -->\n" + "\n".join(rows) + "\n<!-- /releases -->" + after
+
+
+def git_api(method, path, payload):
+    return json.loads(gh("api", "--method", method, f"repos/{DEST}/git/{path}", "--input", "-", payload=payload))
+
+
+def update_index(slug, entry):
+    for attempt in range(5):
+        parent = api(f"repos/{DEST}/git/ref/heads/main")["object"]["sha"]
+        raw = read_file("downloads.json", parent)
+        index = json.loads(raw)
+        index[slug] = entry
+        readme = read_file("README.md", parent)
+        table = render_table(readme, index)
+        listing = json.dumps(index, indent=2, sort_keys=True) + "\n"
+        if raw == listing and readme == table:
+            return
+        base_tree = api(f"repos/{DEST}/git/commits/{parent}")["tree"]["sha"]
+        tree = git_api("POST", "trees", {
+            "base_tree": base_tree,
+            "tree": [
+                {"path": path, "mode": "100644", "type": "blob", "content": content}
+                for path, content in [("README.md", table), ("downloads.json", listing)]
+            ],
+        })
+        commit = git_api("POST", "commits", {
+            "message": f"Update {PRODUCTS[slug]} downloads to {entry['version']}",
+            "parents": [parent],
+            "tree": tree["sha"],
+        })
+        try:
+            git_api("PATCH", "refs/heads/main", {"sha": commit["sha"], "force": False})
+            return
+        except subprocess.CalledProcessError:
+            # Another product may have advanced main. Merge just this entry into the new index.
+            if attempt == 4 or api(f"repos/{DEST}/git/ref/heads/main")["object"]["sha"] == parent:
+                raise
+            time.sleep(attempt + 1)
 
 
 def main():
-    if os.environ.get("GITHUB_ACTIONS") and not os.environ.get("RELEASE_SOURCE_TOKEN"):
-        sys.exit("Set the RELEASE_SOURCE_TOKEN Actions secret with Contents read access to the four source repositories.")
-    public = {release["tag_name"]: release for release in items(f"repos/{DEST}/releases")}
-    index = json.loads((ROOT / "downloads.json").read_text(encoding="utf-8"))
-    failed = False
-    for slug in PRODUCTS:
-        try:
-            index[slug] = mirror(slug, public)
-            print(f"{PRODUCTS[slug]} {index[slug]['version']} verified", flush=True)
-        except (subprocess.CalledProcessError, OSError, ValueError) as error:
-            print(f"{slug}: {error}", file=sys.stderr)
-            failed = True
-    update_index(index)
-    return int(failed)
+    if len(sys.argv) != 2 or sys.argv[1] not in {f"{ORG}/{slug}" for slug in PRODUCTS}:
+        sys.exit("Specify one of the four source repositories as OWNER/REPO.")
+    source_repo = sys.argv[1]
+    in_ci = bool(os.environ.get("GITHUB_ACTIONS"))
+    if in_ci and (os.environ.get("GITHUB_REPOSITORY") != source_repo or not os.environ.get("GH_TOKEN")):
+        sys.exit("Run this action in the source repository with its read-only workflow token.")
+    slug = source_repo.split("/")[1]
+    release, files = latest(slug)
+    print(f"Read {PRODUCTS[slug]} {release['tag_name']} and {len(files)} attachments from {source_repo}.", flush=True)
+    if in_ci and not os.environ.get("PUBLIC_RELEASES_TOKEN"):
+        sys.exit("Set PUBLIC_RELEASES_TOKEN in the source repository or its organization with Contents write access to techsystemsinc/releases-public.")
+    public = {item["tag_name"]: item for item in items(f"repos/{DEST}/releases")}
+    entry = mirror(slug, release, files, public)
+    # Recheck before moving the public pointer, including when reusing a previously published release.
+    current, current_files = latest(slug)
+    if (current["id"], current["tag_name"], signature(current_files)) != (release["id"], release["tag_name"], signature(files)):
+        sys.exit("The source release changed during publication. Rerun this workflow.")
+    update_index(slug, entry)
+    print(f"Verified {entry['release']}", flush=True)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

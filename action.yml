@@ -1,0 +1,18 @@
+name: Publish public release
+description: Publish the calling repository's latest stable release and update its download links.
+inputs:
+  source-token:
+    description: Source repository token with Contents read access.
+    required: true
+  publish-token:
+    description: Token with Contents write access to techsystemsinc/releases-public.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Verify and publish release files
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.source-token }}
+        PUBLIC_RELEASES_TOKEN: ${{ inputs.publish-token }}
+      run: python3 "$GITHUB_ACTION_PATH/scripts/publish.py" "$GITHUB_REPOSITORY"

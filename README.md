@@ -13,8 +13,10 @@ Windows installers and release packages for BANS, CCURE Check-In, Restream and R
 
 [Download index (JSON)](downloads.json)
 
-GitHub Actions checks for new stable releases every hour. A new download appears here after all of its files pass SHA-256 verification. Earlier public versions remain available on the [releases page](https://github.com/techsystemsinc/releases-public/releases).
+Each product's release workflow uploads its stable release attachments here and verifies their SHA-256 checksums before updating the download links. Earlier versions remain available on the [releases page](https://github.com/techsystemsinc/releases-public/releases).
 
 ## Publisher setup
 
-The [Publish releases workflow](https://github.com/techsystemsinc/releases-public/actions/workflows/publish.yml) runs hourly and supports manual runs. Set the repository Actions secret `RELEASE_SOURCE_TOKEN` to a token with read-only Contents access to the four source repositories. The workflow uses its own GitHub token to publish verified files and update this index.
+The four source repositories call the publishing action in this repository. Each uses its own GitHub Actions token to read its latest stable release. The `PUBLIC_RELEASES_TOKEN` Actions secret grants Contents write access to `techsystemsinc/releases-public`. Store it in the source repositories, or share an organization secret with those four repositories.
+
+To retry a publication, run **Publish public release** in the source repository. It reuses verified attachments and updates that product's entry in the index.

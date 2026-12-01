@@ -1,1 +1,92 @@
-{}
+{
+  "bans": {
+    "assets": [
+      {
+        "name": "BANS-1.4.17-win-x64.zip",
+        "sha256": "1b83d4998b75e5a23c9741c3438acf86dee2c96d51d5c9ecbabbc3668219aea5",
+        "size": 50862449,
+        "url": "https://github.com/techsystemsinc/releases-public/releases/download/untagged-5e19d817cc5e6287fecb/BANS-1.4.17-win-x64.zip"
+      },
+      {
+        "name": "BANS-1.4.17.msi",
+        "sha256": "c4015b27176df2825fa6557c711804f4eae7c4a76e590666ade8a6ea6ba25a1b",
+        "size": 44974080,
+        "url": "https://github.com/techsystemsinc/releases-public/releases/download/untagged-5e19d817cc5e6287fecb/BANS-1.4.17.msi"
+      }
+    ],
+    "release": "https://github.com/techsystemsinc/releases-public/releases/tag/bans-v1.4.17",
+    "version": "v1.4.17"
+  },
+  "ccure-checkin": {
+    "assets": [
+      {
+        "name": "CcureCheckin-1.1.5.msi",
+        "sha256": "d3537b56e5f8ffc330816a9c7c6d636df6c2e9fb587dd9020a0955ce28af7a1f",
+        "size": 42029056,
+        "url": "https://github.com/techsystemsinc/releases-public/releases/download/untagged-74961973c6165b0c2a99/CcureCheckin-1.1.5.msi"
+      },
+      {
+        "name": "CcureCheckin.msi",
+        "sha256": "d3537b56e5f8ffc330816a9c7c6d636df6c2e9fb587dd9020a0955ce28af7a1f",
+        "size": 42029056,
+        "url": "https://github.com/techsystemsinc/releases-public/releases/download/untagged-74961973c6165b0c2a99/CcureCheckin.msi"
+      },
+      {
+        "name": "CcureCheckinSetup-1.1.5.exe",
+        "sha256": "d97907fd81049ac0a51aef94a150186d54f4597feeba15e266423764ca9f480f",
+        "size": 42658352,
+        "url": "https://github.com/techsystemsinc/releases-public/releases/download/untagged-74961973c6165b0c2a99/CcureCheckinSetup-1.1.5.exe"
+      },
+      {
+        "name": "CcureCheckinSetup.exe",
+        "sha256": "d97907fd81049ac0a51aef94a150186d54f4597feeba15e266423764ca9f480f",
+        "size": 42658352,
+        "url": "https://github.com/techsystemsinc/releases-public/releases/download/untagged-74961973c6165b0c2a99/CcureCheckinSetup.exe"
+      },
+      {
+        "name": "ccure-checkin-1.1.5-win-x64.zip",
+        "sha256": "df6a62665db01edab743d2765cbfe3371e8927377ff0c7531d77e11e02da3a04",
+        "size": 50474116,
+        "url": "https://github.com/techsystemsinc/releases-public/releases/download/untagged-74961973c6165b0c2a99/ccure-checkin-1.1.5-win-x64.zip"
+      }
+    ],
+    "release": "https://github.com/techsystemsinc/releases-public/releases/tag/ccure-checkin-v1.1.5",
+    "version": "v1.1.5"
+  },
+  "replay": {
+    "assets": [
+      {
+        "name": "Replay-0.2.3.msi",
+        "sha256": "81a63ae566a7a701d1447eed07d878bcf2fbfe3873ad689f49c8011be6c1562b",
+        "size": 84992000,
+        "url": "https://github.com/techsystemsinc/releases-public/releases/download/untagged-5445565ae9b684e490a5/Replay-0.2.3.msi"
+      }
+    ],
+    "release": "https://github.com/techsystemsinc/releases-public/releases/tag/replay-v0.2.3",
+    "version": "v0.2.3"
+  },
+  "restream": {
+    "assets": [
+      {
+        "name": "Restream-1.1.0.msi",
+        "sha256": "f5ec0d91acad8ebc63ffcf9f1d0be00c68a01844043b8a28a86069a905bf2334",
+        "size": 101609472,
+        "url": "https://github.com/techsystemsinc/releases-public/releases/download/untagged-a20121c64c0a481ee9f8/Restream-1.1.0.msi"
+      },
+      {
+        "name": "RestreamSetup-1.1.0.exe",
+        "sha256": "d56cc2a3c81bf432a6f0a6667ae71ef7ce2e7a3f49d930dcd19fe66204a377f5",
+        "size": 102192648,
+        "url": "https://github.com/techsystemsinc/releases-public/releases/download/untagged-a20121c64c0a481ee9f8/RestreamSetup-1.1.0.exe"
+      },
+      {
+        "name": "UnityLensProbe-1.1.0.exe",
+        "sha256": "2be75db02ac0c91639e37a0c0ebe7fabe6015b1c4b6f666de1d05f76eeec30df",
+        "size": 12444440,
+        "url": "https://github.com/techsystemsinc/releases-public/releases/download/untagged-a20121c64c0a481ee9f8/UnityLensProbe-1.1.0.exe"
+      }
+    ],
+    "release": "https://github.com/techsystemsinc/releases-public/releases/tag/restream-v1.1.0",
+    "version": "v1.1.0"
+  }
+}

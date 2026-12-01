@@ -5,6 +5,10 @@ Windows installers and release packages for BANS, CCURE Check-In, Restream and R
 <!-- releases -->
 | Product | Latest release |
 | --- | --- |
+| BANS | [v1.4.17](https://github.com/techsystemsinc/releases-public/releases/tag/bans-v1.4.17) |
+| CCURE Check-In | [v1.1.5](https://github.com/techsystemsinc/releases-public/releases/tag/ccure-checkin-v1.1.5) |
+| Restream | [v1.1.0](https://github.com/techsystemsinc/releases-public/releases/tag/restream-v1.1.0) |
+| Replay | [v0.2.3](https://github.com/techsystemsinc/releases-public/releases/tag/replay-v0.2.3) |
 <!-- /releases -->
 
 [Download index (JSON)](downloads.json)

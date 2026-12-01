@@ -114,6 +114,8 @@ def mirror(slug, public):
             raise ValueError("Source release changed during upload. Run the publisher again.")
         target = json.loads(gh("api", "--method", "PATCH", f"repos/{DEST}/releases/{target['id']}",
                                "-F", "draft=false", "-f", "make_latest=false"))
+        # GitHub changes the download URLs when a draft becomes public.
+        existing = assets(DEST, target)
     if target["draft"] or target["prerelease"] or signature(existing) != expected:
         raise ValueError(f"Public release {tag} does not match its source")
     return {

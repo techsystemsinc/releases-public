@@ -56,14 +56,14 @@
   "replay": {
     "assets": [
       {
-        "name": "Replay-0.2.3.msi",
-        "sha256": "81a63ae566a7a701d1447eed07d878bcf2fbfe3873ad689f49c8011be6c1562b",
-        "size": 84992000,
-        "url": "https://github.com/techsystemsinc/releases-public/releases/download/replay-v0.2.3/Replay-0.2.3.msi"
+        "name": "Replay-0.3.0.msi",
+        "sha256": "4c8204fed5b290bcb243e1535c371be273784e6c2e6d299b0979bd17312ebb58",
+        "size": 87941120,
+        "url": "https://github.com/techsystemsinc/releases-public/releases/download/replay-v0.3.0/Replay-0.3.0.msi"
       }
     ],
-    "release": "https://github.com/techsystemsinc/releases-public/releases/tag/replay-v0.2.3",
-    "version": "v0.2.3"
+    "release": "https://github.com/techsystemsinc/releases-public/releases/tag/replay-v0.3.0",
+    "version": "v0.3.0"
   },
   "restream": {
     "assets": [
